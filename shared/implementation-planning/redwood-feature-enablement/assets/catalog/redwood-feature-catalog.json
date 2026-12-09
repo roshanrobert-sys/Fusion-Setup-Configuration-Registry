@@ -1,0 +1,1550 @@
+{
+  "catalog_name": "redwood-feature-catalog",
+  "version": "0.1.0",
+  "generated_on": "2026-12-09",
+  "release_baseline": "Search-reported content from 24B-26D readiness and guides; 26D and 27A pages not read directly.",
+  "verification_note": "docs.oracle.com was not reachable from the authoring environment. Every entry is search_reported, inferred, community_unverified or not_found. Verify codes against the latest Oracle release documentation and the target pod's effective values before planning a change.",
+  "verification_statuses": {
+    "verified": "Read on a docs.oracle.com page for the latest available release (none yet).",
+    "search_reported": "Stated in a search excerpt of an official Oracle page; not read in full.",
+    "inferred": "Pattern extrapolated from another pillar or release.",
+    "community_unverified": "Customer Connect, blog or third-party source only.",
+    "not_found": "No enablement mechanism found; treat as unsupported or a research gap."
+  },
+  "categories": [
+    "redwood_pages",
+    "forecasting",
+    "express_reports",
+    "activity_feed",
+    "smart_actions",
+    "vbs_extension",
+    "ai_agents",
+    "generative_ai",
+    "navigation_theme"
+  ],
+  "mechanism_routes": {
+    "fsm_opt_in": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features",
+    "fsm_opt_in_offering": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-offerings",
+    "profile_option": "core.fusion-api.apps-common.profile-options",
+    "security": "common.security-console",
+    "scheduled_process": "core.fusion-api.ess-job-submitter",
+    "vbs_extension": "shared.extensibility.vblens-express-mode",
+    "sandbox": "shared.extensibility.sandbox-and-migration-guidance",
+    "manual_ui": "shared.common.manual-tasks",
+    "oracle_support": "shared.common.manual-tasks"
+  },
+  "entries": [
+    {
+      "id": "COM-REDWOOD-PAGE-PROFILES",
+      "pillar": "Common",
+      "offering": "All",
+      "category": "redwood_pages",
+      "capability": "Generic Redwood page enablement through per-page profile options",
+      "verification_status": "search_reported",
+      "release_observed": "25C-26C (pattern stable)",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "Per-page profile options follow ORA_<PRODUCT>_<PAGE>_REDWOOD_ENABLED; set at Site level through Manage Administrator Profile Values. Set N/No to revert to the classic page where still supported.",
+          "code": "ORA_<PRODUCT>_<PAGE>_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [
+        "Upgrades can deliver profile values already set to Yes; read the effective value in the target pod before planning a change.",
+        "Profile changes take effect at the user's next sign-in."
+      ],
+      "open_gaps": [
+        "No single cross-pillar Redwood master switch was found."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/human-resources/rwhcm/how-do-i-set-profile-options-for-redwood-pages.html",
+        "https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26c/faims/enable-and-set-up-redwood-pages.html"
+      ]
+    },
+    {
+      "id": "COM-OPT-IN-FEATURES",
+      "pillar": "Common",
+      "offering": "All",
+      "category": "redwood_pages",
+      "capability": "Redwood features gated by Opt In Features and opt-in expiration",
+      "verification_status": "search_reported",
+      "release_observed": "26C-27A",
+      "mechanisms": [
+        {
+          "type": "fsm_opt_in",
+          "detail": "Offerings > Opt In Features (Change Feature Opt In / Edit Features). Oracle's Opt-In Expiration and Redwood adoption pages show when opt-in stops being required.",
+          "execution_route": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [
+        "Disabling a feature can be blocked by locked children or shared auto-enabled parents; the fsm-set-optin engine applies these safety checks."
+      ],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/common/opt-in-features/optinfuture.html",
+        "https://docs.oracle.com/en/cloud/saas/readiness/redwood-adoption/raoac/rw-common.html"
+      ]
+    },
+    {
+      "id": "COM-HOME-ASK-ORACLE",
+      "pillar": "Common",
+      "offering": "All",
+      "category": "navigation_theme",
+      "capability": "Redwood Home with Ask Oracle (replaces News Feed home and global header on Redwood pages)",
+      "verification_status": "search_reported",
+      "release_observed": "25D",
+      "mechanisms": [
+        {
+          "type": "manual_ui",
+          "detail": "Create a sandbox with the Appearance tool, create a theme whose home layout is 'Home with Ask Oracle', apply the theme, publish the sandbox.",
+          "execution_route": "shared.extensibility.sandbox-and-migration-guidance"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [
+        "Not available for Cloud@Customer per the 25D note."
+      ],
+      "open_gaps": [
+        "ORA_OARS_VB_NAVIGATION_ENABLED appears only in community posts; do not plan it until verified."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/common/25d/common25d/25D-common-wn-f39872.htm"
+      ]
+    },
+    {
+      "id": "COM-VBS-EXTENSION",
+      "pillar": "Common",
+      "offering": "All",
+      "category": "vbs_extension",
+      "capability": "Extend Redwood pages with Visual Builder Studio (Express Mode)",
+      "verification_status": "search_reported",
+      "release_observed": "24B-26B",
+      "mechanisms": [
+        {
+          "type": "manual_ui",
+          "detail": "One-time setup task 'Set Up VB Studio to Extend Oracle Cloud Applications' by an administrator; link the VB Studio instance to the Fusion environment.",
+          "execution_route": "shared.common.manual-tasks"
+        },
+        {
+          "type": "security",
+          "detail": "Users who publish extensions need FND_ADMINISTER_SANDBOX_PRIV (Administer Sandbox). REST backends (and AI Agent Studio REST tools) need ORA_FND_TRAP_PRIV.",
+          "code": "FND_ADMINISTER_SANDBOX_PRIV",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "vbs_extension",
+          "detail": "Settings and Actions > Edit Page in Visual Builder Studio; Express Mode only for HCM, SCM and Procurement. Publish any linked sandbox before or with the extension.",
+          "execution_route": "shared.extensibility.vblens-express-mode"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [
+        "Publishing deploys to the current instance only; other instances need a VB Studio CI/CD pipeline.",
+        "Confirm VB Studio licensing/entitlement with Oracle before planning."
+      ],
+      "open_gaps": [
+        "Named job roles for VB Studio developers were not confirmed."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/paas/visual-builder/visualbuilder-building-appui/publish-your-extension.html",
+        "https://docs.oracle.com/en/cloud/paas/visual-builder/visualbuilder-building-appui/how-do-i-use-my-sandbox-visual-buider-studio.html",
+        "https://docs.oracle.com/en/cloud/saas/applications-common/25b/oaext/overview-of-using-visual-builder-studio.html"
+      ]
+    },
+    {
+      "id": "COM-AI-AGENT-STUDIO",
+      "pillar": "Common",
+      "offering": "All",
+      "category": "ai_agents",
+      "capability": "AI Agent Studio access and agent activation",
+      "verification_status": "search_reported",
+      "release_observed": "25C-26C",
+      "mechanisms": [
+        {
+          "type": "security",
+          "detail": "Enable permission groups in the Security Console; add the pillar-specific AI agent administrator duty roles to a custom job role; run the security import scheduled processes.",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "security",
+          "detail": "Agent end users need the 'Access Intelligent Agent Chat' privilege and the Fai Genai Agent Runtime Duty role; an AI Studio administrator grants each role access to each agent.",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "manual_ui",
+          "detail": "Navigator > Tools > AI Agent Studio: use or copy a delivered template, then assign roles on the Security tab.",
+          "execution_route": "shared.common.manual-tasks"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [
+        "Oracle warns that use of predefined agents can count toward subscription consumption.",
+        "AI Configurator is deprecated in 26C; recreate prompts in AI Agent Studio.",
+        "Oracle Digital Assistant skills are deprecated in 26D (support ends after 21-Nov-2026)."
+      ],
+      "open_gaps": [
+        "ORA_FAI_MANAGE_ALL_AI_AGENTS for custom admin roles after 26C is community-reported only."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/fusion-ai/aiaas/access-ai-agent-studio.html",
+        "https://docs.oracle.com/en/cloud/saas/fusion-ai/aiaqa/how-can-i-give-users-access-to-ai-agents.html",
+        "https://docs.oracle.com/en/cloud/saas/applications-common/faqac/how-can-i-give-users-access-for-configuring-ai-agents-within-ai-agent-studio.html"
+      ]
+    },
+    {
+      "id": "COM-SEARCH-EXTENSIONS",
+      "pillar": "Common",
+      "offering": "All",
+      "category": "redwood_pages",
+      "capability": "Search framework prerequisite for some Redwood pages",
+      "verification_status": "search_reported",
+      "release_observed": "26A-26C",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "Enable search extensions where a Redwood page's search depends on it.",
+          "code": "ORA_FND_SEARCH_EXT_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26c/faims/enable-and-set-up-redwood-pages.html"
+      ]
+    },
+    {
+      "id": "CX-SALES-REDWOOD",
+      "pillar": "CX",
+      "offering": "Sales",
+      "category": "redwood_pages",
+      "capability": "Oracle Sales in the Redwood UX",
+      "verification_status": "search_reported",
+      "release_observed": "Unversioned guide; 26C readiness",
+      "mechanisms": [
+        {
+          "type": "fsm_opt_in",
+          "detail": "Sales offering > Change Feature Selection: enable 'Digital Sales Next Gen UI' and its child feature 'Sales in the Redwood UX' (both are required).",
+          "execution_route": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features"
+        },
+        {
+          "type": "oracle_support",
+          "detail": "Request installation of the latest Sales microservices and components through an Oracle Support service request (existing customers).",
+          "execution_route": "shared.common.manual-tasks"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Bell-notification drill-down to Redwood pages for all users (alternatively grant ZBS_NOTIFICATION_DRILLDOWN_VBCS_PRIV per role).",
+          "code": "ORA_ZCA_CX_REDWOOD_NAVIGATION",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [
+        "Sales and Service offerings enabled for implementation."
+      ],
+      "depends_on": [],
+      "catalog_tasks": [
+        {
+          "offering": "Sales",
+          "functional_area": "Sales Foundation",
+          "task_name": "Manage Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_ADMINISTRATOR_PROFILE_VALUES"
+        }
+      ],
+      "cautions": [
+        "Community posts report Classic Sales and Service entering deprecation from 26D and removal in 27B; plan Redwood adoption accordingly once verified.",
+        "New customers may already have the feature enabled; read current state first."
+      ],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/sales/fasrd/how-do-i-enable-sales-in-the-redwood-ux.html",
+        "https://docs.oracle.com/en/cloud/saas/sales/fasrd/setup-checklist.html",
+        "https://docs.oracle.com/en/cloud/saas/sales/fasqa/how-can-i-enable-navigation-to-oracle-sales-in-the-redwood-user-experience-pages-from-bell-notifications.html"
+      ]
+    },
+    {
+      "id": "CX-SALES-FORECASTING",
+      "pillar": "CX",
+      "offering": "Sales",
+      "category": "forecasting",
+      "capability": "Redwood Sales Forecasting",
+      "verification_status": "search_reported",
+      "release_observed": "Unversioned guide; 26C readiness",
+      "mechanisms": [
+        {
+          "type": "security",
+          "detail": "Grant forecasting setup and quota privileges to the administrator.",
+          "code": "ZSF_SETUP_DIGITAL_SALES_FORECAST_PRIV",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "security",
+          "detail": "Quota management privilege.",
+          "code": "ZSF_MANAGE_DIGITAL_SALES_FORECAST_QUOTAS",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Forecast currency.",
+          "code": "ZCA_COMMON_CORPORATE_CURRENCY",
+          "level": "Site",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "manual_ui",
+          "detail": "Navigator > Redwood Sales > My Forecasts (or Forecast Overview) > Actions > Configure Forecasting guided process; default forecast type is by opportunity.",
+          "execution_route": "shared.common.manual-tasks"
+        },
+        {
+          "type": "scheduled_process",
+          "detail": "'Generate Sales Forecast Metrics' runs after enablement; monitor it.",
+          "execution_route": "core.fusion-api.ess-job-submitter"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "CX-SALES-REDWOOD"
+      ],
+      "catalog_tasks": [
+        {
+          "offering": "Sales",
+          "functional_area": "Sales Forecasting",
+          "task_name": "Select Forecasting Options",
+          "task_short_name": "ZSF_SELECT_FORECASTING_OPTIONS"
+        },
+        {
+          "offering": "Sales",
+          "functional_area": "Sales Forecasting",
+          "task_name": "Manage Sales Forecasting Profile Values",
+          "task_short_name": "ZSF_MANAGE_FORECASTING_PROFILE_VALS"
+        },
+        {
+          "offering": "Sales",
+          "functional_area": "Sales Forecasting",
+          "task_name": "Manage Forecast Metrics",
+          "task_short_name": "ORA_ZSF_MANAGE_METRICS"
+        }
+      ],
+      "cautions": [
+        "Changing the forecasting configuration recalculates all forecast metrics and deletes manual adjustments; treat reconfiguration as a destructive change requiring approval."
+      ],
+      "open_gaps": [
+        "Exact privilege code suffix (_PRIV) observed inconsistently in search excerpts."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/sales/sfpfa/how-do-i-enable-sales-forecasting-for-redwood-ux.html",
+        "https://docs.oracle.com/en/cloud/saas/sales/sfpfa/configure-sales-forecasting-using-guided-process.html",
+        "https://docs.oracle.com/en/cloud/saas/sales/fasqa/what-privileges-do-i-need-to-enable-and-use-sales-forecasting-in-the-redwood-user-experience.html"
+      ]
+    },
+    {
+      "id": "CX-SALES-ACTIVITY-STREAM",
+      "pillar": "CX",
+      "offering": "Sales",
+      "category": "activity_feed",
+      "capability": "Redwood Sales activity stream / activity feed",
+      "verification_status": "search_reported",
+      "release_observed": "Unversioned guide",
+      "mechanisms": [
+        {
+          "type": "manual_ui",
+          "detail": "Navigator > Configuration > Configure Activities Display: create and activate a configuration for both Lead and Opportunity (Monitor for Changes allows at most 50 attributes per object).",
+          "execution_route": "shared.common.manual-tasks"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Initial load look-back date for the feed.",
+          "code": "ZCA_FEED_DAY0_START_DATE",
+          "level": "Site",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Common CRM signals used by the feed.",
+          "code": "ORA_ZCA_ENABLE_SIGNALS",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "scheduled_process",
+          "detail": "Run 'Publish Feed Elements' once to build the Adaptive Search index, and again after data imports.",
+          "execution_route": "core.fusion-api.ess-job-submitter"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "CX-SALES-REDWOOD"
+      ],
+      "catalog_tasks": [
+        {
+          "offering": "Sales",
+          "functional_area": "Sales Foundation",
+          "task_name": "Manage Activity Profile Options",
+          "task_short_name": "ORA_ZMM_MANAGE_ACTIVITY_PROFILE_OPTIONS"
+        }
+      ],
+      "cautions": [
+        "Natural-language activity filtering was configured through Digital Assistant, which is deprecated in 26D; re-verify before planning."
+      ],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/sales/fasrd/enable-activity-stream.html",
+        "https://docs.oracle.com/en/cloud/saas/sales/fasst/create-an-activity-configuration.html",
+        "https://docs.oracle.com/en/cloud/saas/sales/fadsi/publish-initial-activity-feed.html"
+      ]
+    },
+    {
+      "id": "CX-SMART-ACTIONS",
+      "pillar": "CX",
+      "offering": "Sales and Service",
+      "category": "smart_actions",
+      "capability": "Smart Actions on Redwood Sales and Service pages",
+      "verification_status": "search_reported",
+      "release_observed": "26A-26B",
+      "mechanisms": [
+        {
+          "type": "manual_ui",
+          "detail": "In a sandbox, Application Composer > Smart Actions: set Enabled = Yes on predefined actions or create UI-based / REST-based custom actions; 'Agent Team' type launches an AI Agent Studio agent team by ID. Test after leaving the sandbox, then publish.",
+          "execution_route": "shared.extensibility.sandbox-and-migration-guidance"
+        },
+        {
+          "type": "manual_ui",
+          "detail": "Enable attributes used in custom action conditions in Adaptive Search so actions work on list pages and the workspace.",
+          "execution_route": "shared.common.manual-tasks"
+        },
+        {
+          "type": "manual_ui",
+          "detail": "Sales only (26A+): global smart actions open AI agents from Ask Oracle and the Sales Dashboard.",
+          "execution_route": "shared.common.manual-tasks"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "CX-SALES-REDWOOD"
+      ],
+      "catalog_tasks": [],
+      "cautions": [
+        "Headless and UI-based custom smart actions are not supported on every Service object (for example the Service Contact page in 26A)."
+      ],
+      "open_gaps": [
+        "No 'Configure Smart Actions' FSM task was found for Sales or Service; execution is a manual Application Composer step."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/applications-common/26a/oacex/create-ui-based-smart-actions.html",
+        "https://docs.oracle.com/en/cloud/saas/readiness/service/26b/bsvc-26b/26B-b2b-service-wn-f43125.htm",
+        "https://docs.oracle.com/en/cloud/saas/sales/fasex/set-up-global-actions-to-open-AI-Agents-from-the-Sales-Dashboard.html"
+      ]
+    },
+    {
+      "id": "CX-EXPRESS-REPORTS",
+      "pillar": "CX",
+      "offering": "Sales",
+      "category": "express_reports",
+      "capability": "Express Reports in Redwood Sales",
+      "verification_status": "search_reported",
+      "release_observed": "Unversioned guide",
+      "mechanisms": [
+        {
+          "type": "security",
+          "detail": "Administrators need Manage Express Report Definitions; predefined Sales and Partner job roles already include end-user privileges; custom job roles need the privileges and data security policies added.",
+          "code": "ORA_ZCA_MANAGE_SRT_REPORT_DEFS_CONFIG_PRIV",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "security",
+          "detail": "Data security rules: 'All Express Reports' (administrators), 'Express Reports Owner' (full access), 'Express Reports Shared with Everyone' (read).",
+          "execution_route": "common.security-console"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "CX-SALES-REDWOOD"
+      ],
+      "catalog_tasks": [],
+      "cautions": [
+        "Existing OTBI analyses continue to work and can be embedded in the Redwood Sales Dashboard through Application Composer > Visualization Configuration."
+      ],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/sales/gswer/express-reports-at-runtime.html",
+        "https://docs.oracle.com/en/cloud/saas/sales/gswer/enable-users-with-custom-job-roles-to-access-express-reports.html",
+        "https://docs.oracle.com/en/cloud/saas/sales/gswer/view-simplified-reports.html"
+      ]
+    },
+    {
+      "id": "CX-SERVICE-REDWOOD",
+      "pillar": "CX",
+      "offering": "Service",
+      "category": "redwood_pages",
+      "capability": "Redwood Service Center",
+      "verification_status": "search_reported",
+      "release_observed": "24B-25D",
+      "mechanisms": [
+        {
+          "type": "fsm_opt_in",
+          "detail": "Service offering > Opt In Features > 'Redwood User Interface for Service' > Enable, then edit (pencil) and enable the Service Center sub-features.",
+          "execution_route": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features"
+        },
+        {
+          "type": "security",
+          "detail": "Add SVC_VIEW_SERVICE_CENTER_PRIV and SVC_USE_SERVICE_BASE_APP to the custom job roles used for Redwood Service.",
+          "code": "SVC_VIEW_SERVICE_CENTER_PRIV",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Service Center console (reported as default on with Redwood privileges).",
+          "code": "ORA_SVC_ENABLE_MSI_WORKSPACE",
+          "level": "Site",
+          "value": "Yes",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Redwood Service home page.",
+          "code": "SVC_ENABLE_REDWOOD_SERVICE_HOME",
+          "level": "Site",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Redwood SR details page (default from 25D).",
+          "code": "ORA_SVC_ENABLE_SR_DETAILS_PAGE",
+          "level": "Site",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [
+        {
+          "offering": "Service",
+          "functional_area": "Knowledge Management",
+          "task_name": "Manage Knowledge for Service Requests with Redwood User Interface Profile Options",
+          "task_short_name": "ORA_MANAGE_KNOWLEDGE_FOR_SERVICE_REQUESTS_PROFILE_OPTIONS"
+        },
+        {
+          "offering": "Service",
+          "functional_area": "Knowledge Management",
+          "task_name": "Manage Knowledge Content Types Redwood",
+          "task_short_name": "ORA_CSO_CONTENT_TYPES_INDEXING_MGMT_REDWOOD"
+        }
+      ],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/fusion-service/fssug/enable-service-center.html",
+        "https://docs.oracle.com/en/cloud/saas/fusion-service/fssug/how-do-i-enable-service-center-console.html",
+        "https://docs.oracle.com/en/cloud/saas/fusion-service/fafqa/overview-of-required-privileges-and-roles.html",
+        "https://docs.oracle.com/en/cloud/saas/readiness/service/24b/bsvc-24b/24B-b2b-service-wn-f32842.htm"
+      ]
+    },
+    {
+      "id": "CX-SALES-GENAI",
+      "pillar": "CX",
+      "offering": "Sales",
+      "category": "generative_ai",
+      "capability": "Generative AI features in Sales",
+      "verification_status": "search_reported",
+      "release_observed": "26C",
+      "mechanisms": [
+        {
+          "type": "fsm_opt_in",
+          "detail": "My Enterprise > Offerings > Sales > Opt-in Features > Intelligence in Sales > 'Use Generative AI Features in Sales' (Oracle directs use of this path rather than the Setup and Maintenance opt-in page).",
+          "execution_route": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features"
+        },
+        {
+          "type": "manual_ui",
+          "detail": "26C: toggle in the 'Enable Generative AI Features in CX Sales' task migrates generative AI features from prompts to AI Agent Studio workflow agents (off by default in 26C; prompts planned for deprecation).",
+          "execution_route": "shared.common.manual-tasks"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "CX-SALES-REDWOOD",
+        "COM-AI-AGENT-STUDIO"
+      ],
+      "catalog_tasks": [
+        {
+          "offering": "Sales",
+          "functional_area": "Intelligence in Sales",
+          "task_name": "Enable Generative AI Features in Sales",
+          "task_short_name": "ORA_ENABLE_GENERATIVE_AI_IN_SALES"
+        }
+      ],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/sales/fagad/enable-generative-ai-features.html",
+        "https://docs.oracle.com/en/cloud/saas/readiness/sales/26c/sfau-26c/26C-sf-automation-wn-f47284.htm"
+      ]
+    },
+    {
+      "id": "CX-SERVICE-GENAI",
+      "pillar": "CX",
+      "offering": "Service",
+      "category": "generative_ai",
+      "capability": "Generative AI features in Service",
+      "verification_status": "search_reported",
+      "release_observed": "26B-26C",
+      "mechanisms": [
+        {
+          "type": "fsm_opt_in",
+          "detail": "Opt In > Service Adaptive Intelligence (pencil) > 'Use Generative AI features in the Service'.",
+          "execution_route": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Knowledge snippets for suggestions.",
+          "code": "ORA_SVC_SNIPPETS_ENABLED",
+          "level": "Site",
+          "value": "true",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "CX-SERVICE-REDWOOD",
+        "COM-AI-AGENT-STUDIO"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/fusion-service/famsr/enable-generative-ai-features-in-fusion-service.html",
+        "https://docs.oracle.com/en/cloud/saas/readiness/service/26c/bsvc-26c/26C-b2b-service-wn-f46435.htm"
+      ]
+    },
+    {
+      "id": "CX-EXTENSIBILITY",
+      "pillar": "CX",
+      "offering": "Sales and Service",
+      "category": "vbs_extension",
+      "capability": "Extend Redwood CX pages",
+      "verification_status": "search_reported",
+      "release_observed": "Unversioned guide",
+      "mechanisms": [
+        {
+          "type": "manual_ui",
+          "detail": "Data-model changes in Application Composer (sandbox); UI changes in VB Studio via 'Edit Page in Visual Builder Studio'; CX Extension Generator produces a ZIP for custom objects to import into VB Studio.",
+          "execution_route": "shared.extensibility.vblens-express-mode"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "COM-VBS-EXTENSION"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/sales/fasqa/what-is-the-redwood-ui-and-what-are-the-tools-to-extend-them.html",
+        "https://docs.oracle.com/en/cloud/saas/sales/gswso/generate-visual-builder-ui-pages-for-your-custom-object.html"
+      ]
+    },
+    {
+      "id": "HCM-REDWOOD-PAGES",
+      "pillar": "HCM",
+      "offering": "Global Human Resources",
+      "category": "redwood_pages",
+      "capability": "HCM Redwood pages",
+      "verification_status": "search_reported",
+      "release_observed": "26B-26C notes announcing 26D defaults",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "Master switch for HCM Redwood pages; must be Y before any page-level option has effect.",
+          "code": "ORA_HCM_VBCS_PWA_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Page-level options ORA_PER_<PAGE>_REDWOOD_ENABLED (full list in MOS Doc ID 2922407.1). Workforce Structures (Jobs, Locations, Departments, Enterprise HCM Information, Grade Ladders) and many Employment pages are default-on from 26D.",
+          "code": "ORA_PER_<PAGE>_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [
+        {
+          "offering": "Global Human Resources",
+          "functional_area": "Global Human Resources Common",
+          "task_name": "Manage Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_ADMINISTRATOR_PROFILE_VALUES"
+        }
+      ],
+      "cautions": [
+        "Default-on pages in 26D/27A reduce the classic fallback window; plan page-level testing per release."
+      ],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/human-resources/rwhcm/how-do-i-set-profile-options-for-redwood-pages.html",
+        "https://docs.oracle.com/en/cloud/saas/human-resources/faqas/how-do-i-enable-the-redwood-user-interface.html",
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/26c/hure-26c/26C-hr-wn-f49853.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/26c/hure-26c/26C-hr-wn-f50016.htm",
+        "MOS Doc ID 2922407.1 (HCM Redwood Pages with Profile Options)"
+      ]
+    },
+    {
+      "id": "HCM-ACTIVITY-CENTERS",
+      "pillar": "HCM",
+      "offering": "Global Human Resources",
+      "category": "activity_feed",
+      "capability": "HCM Activity Centers (HR Professional, My/Team/Person, Recruiting, Benefits, Payroll)",
+      "verification_status": "search_reported",
+      "release_observed": "25C-26C",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "HR Professional Activity Center (default Yes in 26C).",
+          "code": "ORA_PER_HR_ACTIVITY_CENTER_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "manual_ui",
+          "detail": "Configure Activity Centers / Configure Activity Items pages (26B).",
+          "execution_route": "shared.common.manual-tasks"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "HCM-REDWOOD-PAGES"
+      ],
+      "catalog_tasks": [
+        {
+          "offering": "Global Human Resources",
+          "functional_area": "Global Human Resources Common",
+          "task_name": "Manage Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_ADMINISTRATOR_PROFILE_VALUES"
+        }
+      ],
+      "cautions": [],
+      "open_gaps": [
+        "No 'Me page activity feed' feature was found in HCM documentation."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/26c/hure-26c/26C-hr-wn-f49351.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/26b/recr-26b/26B-recruiting-wn-f41399.htm"
+      ]
+    },
+    {
+      "id": "HCM-JOURNEYS",
+      "pillar": "HCM",
+      "offering": "Global Human Resources",
+      "category": "activity_feed",
+      "capability": "Journeys and guided journeys in Activity Centers",
+      "verification_status": "search_reported",
+      "release_observed": "25B-25C",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "Journeys app (Site default Y from 25C).",
+          "code": "ORA_PER_JOURNEYS_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Journey setup pages in Redwood.",
+          "code": "ORA_PER_JOURNEYS_SETUP_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Miscellaneous journey setup pages in Redwood.",
+          "code": "ORA_PER_JOURNEYS_MISC_SETUP_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Guided journeys on My / Person Activity Center.",
+          "code": "ORA_PER_GUIDED_JOURNEYS_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "HCM-REDWOOD-PAGES"
+      ],
+      "catalog_tasks": [
+        {
+          "offering": "Global Human Resources",
+          "functional_area": "Global Human Resources Common",
+          "task_name": "Manage Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_ADMINISTRATOR_PROFILE_VALUES"
+        }
+      ],
+      "cautions": [
+        "Journeys integration with Oracle Policy Automation is discontinued from 26D."
+      ],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/25c/hure-25c/25C-hr-wn-f38492.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/25c/hure-25c/25C-hr-wn-f38493.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/25b/hure-25b/25B-hr-wn-f37221.htm"
+      ]
+    },
+    {
+      "id": "HCM-CONFIGURE-ACTIONS",
+      "pillar": "HCM",
+      "offering": "Global Human Resources",
+      "category": "smart_actions",
+      "capability": "Redwood Configure Actions (action-level visibility and properties)",
+      "verification_status": "search_reported",
+      "release_observed": "26B",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "Configure Actions Redwood page (default Yes; requires ORA_HCM_VBCS_PWA_ENABLED).",
+          "code": "ORA_PER_EMPL_CONFIGURE_ACTION_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "HCM-REDWOOD-PAGES"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "No HCM 'smart actions' profile option or FSM task was found; treating Configure Actions as the HCM equivalent is an inference."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/26b/hure-26b/26B-hr-wn-f43338.htm"
+      ]
+    },
+    {
+      "id": "HCM-AI-AGENTS",
+      "pillar": "HCM",
+      "offering": "Global Human Resources",
+      "category": "ai_agents",
+      "capability": "HCM AI agents",
+      "verification_status": "search_reported",
+      "release_observed": "26C",
+      "mechanisms": [
+        {
+          "type": "security",
+          "detail": "Add duty ORA_HRC_HCM_AI_AGENT_MANAGEMENT_DUTY (Manage HCM Intelligent Agent) and ORA_DR_FAI_GENERATIVE_AI_AGENT_HCM_ADMINISTRATOR_DUTY to a custom administrator job role (permission groups enabled).",
+          "code": "ORA_HRC_HCM_AI_AGENT_MANAGEMENT_DUTY",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Employment Information and Team Insights agents (26C).",
+          "code": "ORA_ASE_SAS_INTEGRATION_ENABLED",
+          "level": "Site",
+          "value": "Yes",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "COM-AI-AGENT-STUDIO",
+        "HCM-REDWOOD-PAGES"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/fusion-ai/aiaas/access-to-configure-ai-agents-in-oracle-fusion-cloud-human-capital-management-hcm.html",
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/26c/hure-26c/26C-hr-wn-f49406.htm"
+      ]
+    },
+    {
+      "id": "HCM-GENAI",
+      "pillar": "HCM",
+      "offering": "Talent and Recruiting",
+      "category": "generative_ai",
+      "capability": "HCM generative AI features",
+      "verification_status": "search_reported",
+      "release_observed": "24B-26A",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "Skill suggestions in job and position profiles: Legacy (default), Next Generation, Next Generation with Workflow Agents.",
+          "code": "ORA_HRT_SKILL_SUGGESTIONS",
+          "level": "Site",
+          "value": "Next Generation",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "scheduled_process",
+          "detail": "Run 'Create Summaries Using Generative AI' before selecting Next Generation skill suggestions.",
+          "phase": 4,
+          "execution_route": "core.fusion-api.ess-job-submitter"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Recruiting AI Assist work summary (customer-created profile option, 24B guidance).",
+          "code": "HCM_GENAI_IRC_ODA_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "HCM-REDWOOD-PAGES"
+      ],
+      "catalog_tasks": [
+        {
+          "offering": "Recruiting",
+          "functional_area": "Recruiting Common",
+          "task_name": "Manage Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_ADMINISTRATOR_PROFILE_VALUES"
+        }
+      ],
+      "cautions": [
+        "Generative AI availability has been region-limited; confirm for the target data centre.",
+        "HCM_GENAI_IRC_ODA_ENABLED guidance is from 24B; confirm it still applies in the current release."
+      ],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/hcm/26a/opma-26a/26A-opportunity-marketplace-wn-f42248.htm",
+        "https://docs.oracle.com/en/cloud/saas/talent-management/24b/faarb/create-the-profile-option-for-ai-assist.html"
+      ]
+    },
+    {
+      "id": "HCM-VBS-EXTENSION",
+      "pillar": "HCM",
+      "offering": "Global Human Resources",
+      "category": "vbs_extension",
+      "capability": "Extend Redwood HCM pages (VB Studio business rules replace Transaction Design Studio for Redwood)",
+      "verification_status": "search_reported",
+      "release_observed": "24B guide (current version unconfirmed)",
+      "mechanisms": [
+        {
+          "type": "vbs_extension",
+          "detail": "Use VB Studio Express Mode Business Rules (Built-in Rule ~ Delivered Rules, Extension Rule ~ Custom Rules). HCM Experience Design Studio / Transaction Design Studio apply to responsive pages only.",
+          "execution_route": "shared.extensibility.vblens-express-mode"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "COM-VBS-EXTENSION",
+        "HCM-REDWOOD-PAGES"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/human-resources/fauvb/overview-of-redwood-application-extensions.html"
+      ]
+    },
+    {
+      "id": "HCM-EXPRESS-REPORTS",
+      "pillar": "HCM",
+      "offering": "Global Human Resources",
+      "category": "express_reports",
+      "capability": "Express Reports in HCM",
+      "verification_status": "not_found",
+      "release_observed": "n/a",
+      "mechanisms": [],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "No HCM Express Reports feature was found; nearest item is 'Redwood Experience for HCM Extracts' (26C, profile code not seen). Confirm with 26D/27A notes before planning."
+      ],
+      "sources": []
+    },
+    {
+      "id": "HCM-FORECASTING",
+      "pillar": "HCM",
+      "offering": "Global Human Resources",
+      "category": "forecasting",
+      "capability": "Workforce forecasting / modeling in Redwood",
+      "verification_status": "not_found",
+      "release_observed": "n/a",
+      "mechanisms": [],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "No Redwood workforce forecasting or modeling enablement was found; MSC_REDWOOD_ENABLE_FORECASTING_PROFILES is SCM, not HCM."
+      ],
+      "sources": []
+    },
+    {
+      "id": "ERP-REDWOOD-PAGES",
+      "pillar": "ERP",
+      "offering": "Financials",
+      "category": "redwood_pages",
+      "capability": "Financials Redwood pages",
+      "verification_status": "search_reported",
+      "release_observed": "24D-26D",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "Per-page Redwood profile options at Site level (pattern as COM-REDWOOD-PAGE-PROFILES). Example codes seen: ORA_CMK_DOCUMENTS_REDWOOD_ENABLED (default No), ORA_CMK_EXTERNAL_MESSAGE_DEFINITIONS_REDWOOD_ENABLED.",
+          "code": "ORA_CMK_DOCUMENTS_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [
+        {
+          "offering": "Financials",
+          "functional_area": "Application Extensions",
+          "task_name": "Manage Applications Core Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_APPLICATIONS_CORE_ADMINISTRATOR_PROFILE_VALUES"
+        }
+      ],
+      "cautions": [
+        "ORA_PAY_INVOICES_REDWOOD_ENABLED appears only in a third-party blog; do not use it until verified.",
+        "Supplier Portal invoices and payments Redwood pages replace classic pages in 26D; 'Payables Redwood' and 'Payables Search' profile options are reportedly on by default for new environments."
+      ],
+      "open_gaps": [
+        "Authoritative Financials Redwood page/profile list not read; use the ERP Redwood adoption table and 26D/27A notes."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/erp/25a/fins25a/25A-fin-wn-f36210.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/erp/24d/fins24d/24D-fin-wn-f34720.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/redwood-adoption/raoac/rw-erp.html"
+      ]
+    },
+    {
+      "id": "ERP-PROJECTS-REDWOOD",
+      "pillar": "ERP",
+      "offering": "Project Financial Management",
+      "category": "redwood_pages",
+      "capability": "Redwood Experience for Projects (Project List and Details)",
+      "verification_status": "search_reported",
+      "release_observed": "26B",
+      "mechanisms": [
+        {
+          "type": "fsm_opt_in",
+          "detail": "Delivered enabled in 26B per Public Sector notes; revert through Change Feature Opt In. Redwood adoption table lists it as 'Opt In plus Setup'.",
+          "execution_route": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features"
+        },
+        {
+          "type": "scheduled_process",
+          "detail": "Run the required ESS jobs so the Redwood project pages populate (job names not seen).",
+          "execution_route": "core.fusion-api.ess-job-submitter"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [
+        {
+          "offering": "Project Financial Management",
+          "functional_area": "Application Extensions",
+          "task_name": "Manage Applications Core Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_APPLICATIONS_CORE_ADMINISTRATOR_PROFILE_VALUES"
+        }
+      ],
+      "cautions": [
+        "Sources conflict on whether this is delivered-enabled or opt-in; read the current opt-in state before planning."
+      ],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/public-sector/26b/pscd26b/26B-pscd-wn-f43558.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/redwood-adoption/raoac/rw-erp.html"
+      ]
+    },
+    {
+      "id": "ERP-PREDICTIVE-CASH-FORECASTING",
+      "pillar": "ERP",
+      "offering": "Financials",
+      "category": "forecasting",
+      "capability": "Predictive Cash Forecasting (Cash Management with EPM)",
+      "verification_status": "search_reported",
+      "release_observed": "25C (opt-in) / 26B (GA)",
+      "mechanisms": [
+        {
+          "type": "oracle_support",
+          "detail": "Log a service request to obtain the promo code and enable Analytical Views.",
+          "execution_route": "shared.common.manual-tasks"
+        },
+        {
+          "type": "fsm_opt_in",
+          "detail": "Financials offering > Change Feature Opt In > enable 'Predictive Cash Forecasting'.",
+          "execution_route": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features"
+        },
+        {
+          "type": "security",
+          "detail": "Configure Data Management and Data Integration users in the Security Console.",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "manual_ui",
+          "detail": "Enable forecasting features in the EPM application (daily and periodic forecasts recommended).",
+          "execution_route": "shared.common.manual-tasks"
+        }
+      ],
+      "prerequisites": [
+        "EPM Enterprise subscription with a separate EPM instance, multi-currency and Hybrid Essbase."
+      ],
+      "depends_on": [],
+      "catalog_tasks": [
+        {
+          "offering": "Financials",
+          "functional_area": "Cash Management",
+          "task_name": "Specify Cash Positioning and Forecasting Options",
+          "task_short_name": "ORA_CE_SPECIFY_CASH_POSITIONING_AND_FORECASTING_OPTION"
+        }
+      ],
+      "cautions": [
+        "Requires a separate licensed EPM product; confirm entitlement before committing scope."
+      ],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/erp/25c/fins25c/25C-fin-wn-f38827.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/erp/26b/fins26b/26B-fin-wn-f44369.htm",
+        "https://docs.oracle.com/en/cloud/saas/planning-budgeting-cloud/caerp/erp_cash_opt_in_to_predictive_cash_forecasting.html"
+      ]
+    },
+    {
+      "id": "ERP-PROJECT-FORECASTING",
+      "pillar": "ERP",
+      "offering": "Project Financial Management",
+      "category": "forecasting",
+      "capability": "Redwood project forecasting",
+      "verification_status": "not_found",
+      "release_observed": "n/a",
+      "mechanisms": [],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "No Redwood project forecast page, opt-in or profile option was found in 26A-26D; check 26D/27A PPM notes directly."
+      ],
+      "sources": []
+    },
+    {
+      "id": "ERP-EXPRESS-REPORTS",
+      "pillar": "ERP",
+      "offering": "Financials",
+      "category": "express_reports",
+      "capability": "Express Reports in ERP",
+      "verification_status": "not_found",
+      "release_observed": "n/a",
+      "mechanisms": [],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "Express Reports is documented for Sales/CX only; ERP ad hoc reporting remains OTBI / BI Publisher / Redwood dashboard OTBI embedding."
+      ],
+      "sources": []
+    },
+    {
+      "id": "ERP-ACTIVITY-FEED",
+      "pillar": "ERP",
+      "offering": "Financials",
+      "category": "activity_feed",
+      "capability": "Activity feed / Activity Center in ERP",
+      "verification_status": "not_found",
+      "release_observed": "n/a",
+      "mechanisms": [],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "No ERP Activity Center or activity feed feature was found."
+      ],
+      "sources": []
+    },
+    {
+      "id": "ERP-AI-AGENTS",
+      "pillar": "ERP",
+      "offering": "Financials",
+      "category": "ai_agents",
+      "capability": "ERP AI agents (for example Payables Agent, Expenses Agent, Fixed Asset Inquiry Assistant)",
+      "verification_status": "community_unverified",
+      "release_observed": "26C-26D",
+      "mechanisms": [
+        {
+          "type": "security",
+          "detail": "Same AI Agent Studio access model as COM-AI-AGENT-STUDIO; external REST tools also need ORA_FND_TRAP_PRIV.",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "manual_ui",
+          "detail": "Agents marked 'Setup Required' in the ERP Redwood adoption table (mostly 26C-26D).",
+          "execution_route": "shared.common.manual-tasks"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "COM-AI-AGENT-STUDIO"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "Per-agent privileges for ERP agents were not seen in Oracle sources."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/redwood-adoption/raoac/rw-erp.html",
+        "https://docs.oracle.com/en/cloud/saas/fusion-ai/aiaas/access-to-configure-ai-agents-in-all-products.html"
+      ]
+    },
+    {
+      "id": "ERP-PPM-GENAI",
+      "pillar": "ERP",
+      "offering": "Project Execution Management",
+      "category": "generative_ai",
+      "capability": "Projects generative AI assistants",
+      "verification_status": "search_reported",
+      "release_observed": "24D-26C",
+      "mechanisms": [
+        {
+          "type": "fsm_opt_in",
+          "detail": "Project Execution Management offering > Change Feature Opt In: Project Change Summary Generation Assistant (mandatory from 26C, moved to AI Studio); Project Program Status Summary Generation (24D, Opt In); Project Proposal Generation Assistant (26C, Opt In plus Setup).",
+          "execution_route": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "COM-AI-AGENT-STUDIO"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/erp/26c/ppm26c/26C-ppm-wn-f49454.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/redwood-adoption/raoac/rw-erp.html"
+      ]
+    },
+    {
+      "id": "ERP-VBS-EXTENSION",
+      "pillar": "ERP",
+      "offering": "Financials",
+      "category": "vbs_extension",
+      "capability": "Extend Redwood ERP pages",
+      "verification_status": "inferred",
+      "release_observed": "25A guide",
+      "mechanisms": [
+        {
+          "type": "vbs_extension",
+          "detail": "Same VB Studio Express Mode pattern as COM-VBS-EXTENSION.",
+          "execution_route": "shared.extensibility.vblens-express-mode"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "COM-VBS-EXTENSION"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "No list of extensible Financials/Projects Redwood pages was found."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/financials/25a/configure.html"
+      ]
+    },
+    {
+      "id": "SCM-REDWOOD-PAGES",
+      "pillar": "SCM",
+      "offering": "Procurement and SCM",
+      "category": "redwood_pages",
+      "capability": "SCM and Procurement Redwood pages",
+      "verification_status": "search_reported",
+      "release_observed": "24D-26A",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "Purchase Orders Redwood page; from 25C quick actions also need work-area privileges.",
+          "code": "ORA_PO_PURCHASE_ORDERS_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Self Service Procurement view PO (default Yes).",
+          "code": "ORA_POR_VIEW_PO_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Requester change order (default 'Yes - Basic').",
+          "code": "ORA_POR_RCO_REDWOOD_ENABLED",
+          "level": "Site",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Supplier management Redwood pages.",
+          "code": "ORA_POZ_SUPPLIER_MANAGEMENT_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Inventory examples: ORA_INV_TASK_PERFORMANCE_REDWOOD_ENABLED, ORA_INV_INVENTORY_MANAGEMENT_LANDING_PAGE_REDWOOD_ENABLED, ORA_INV_ITEM_SUPPLY_AND_DEMAND_REDWOOD_ENABLED.",
+          "code": "ORA_INV_INVENTORY_MANAGEMENT_LANDING_PAGE_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Financial Orchestration system options (default No).",
+          "code": "ORA_FOS_SYSTEM_OPTIONS_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        },
+        {
+          "type": "profile_option",
+          "detail": "Maintenance work definitions.",
+          "code": "ORA_MNT_WORK_DEFINITIONS_REDWOOD_ENABLED",
+          "level": "Site",
+          "value": "Y",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "COM-SEARCH-EXTENSIONS"
+      ],
+      "catalog_tasks": [
+        {
+          "offering": "Procurement",
+          "functional_area": "Application Extensions",
+          "task_name": "Manage Applications Core Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_APPLICATIONS_CORE_ADMINISTRATOR_PROFILE_VALUES"
+        },
+        {
+          "offering": "Manufacturing and Supply Chain Materials Management",
+          "functional_area": "Application Extensions",
+          "task_name": "Manage Applications Core Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_APPLICATIONS_CORE_ADMINISTRATOR_PROFILE_VALUES"
+        }
+      ],
+      "cautions": [
+        "Third-party sources report the mandatory SCM Redwood adoption deadline moved to before 27B; classic SCM pages stop receiving fixes from 27B (unverified).",
+        "Community reports say Oracle's list of privileges needed for Redwood pages is incomplete; plan role testing.",
+        "A community thread reports PO_VIEW_PURCHASE_AGREEMENT_WORKAREA_PRIV can trigger a Procurement Cloud Service licence (unverified)."
+      ],
+      "open_gaps": [
+        "No Order Management Redwood profile code (ORA_DOO_*) was found; Order Management options use ORA_FOM_ through Manage Order Profiles."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26a/faims/enable-and-set-up-redwood-pages.html",
+        "https://docs.oracle.com/en/cloud/saas/procurement/26a/oapro/list-of-profile-options.html",
+        "MOS Doc ID 3037517.1 (SCM Redwood Pages with Profile Options)"
+      ]
+    },
+    {
+      "id": "SCM-DEMAND-FORECASTING",
+      "pillar": "SCM",
+      "offering": "Supply Chain Planning",
+      "category": "forecasting",
+      "capability": "Redwood Forecasting Profiles (Demand Management / Supply Chain Planning)",
+      "verification_status": "search_reported",
+      "release_observed": "25D-26C",
+      "mechanisms": [
+        {
+          "type": "profile_option",
+          "detail": "Create the profile option under Planning Common (Site level, Enabled and Updatable), then set it to Yes in Manage Planning Profile Options.",
+          "code": "MSC_REDWOOD_ENABLE_FORECASTING_PROFILES",
+          "level": "Site",
+          "value": "Yes",
+          "execution_route": "core.fusion-api.apps-common.profile-options"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [
+        {
+          "offering": "Supply Chain Planning",
+          "functional_area": "Application Extensions",
+          "task_name": "Manage Applications Core Administrator Profile Values",
+          "task_short_name": "FND_MANAGE_APPLICATIONS_CORE_ADMINISTRATOR_PROFILE_VALUES"
+        }
+      ],
+      "cautions": [
+        "The profile option must be created before it can be set; this is a definition change plus a value change.",
+        "Community reports suggest classic (ADF) work areas may be hidden once the Redwood profiles are on (26C+)."
+      ],
+      "open_gaps": [
+        "Source paths for the 25D/26B demand readiness pages are reconstructed from feature IDs; confirm URLs."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/scm/25d/demand25d/25D-demand-wn-f39766.htm",
+        "https://docs.oracle.com/en/cloud/saas/readiness/scm/26b/demand26b/26B-demand-wn-f42981.htm"
+      ]
+    },
+    {
+      "id": "SCM-AI-AGENTS",
+      "pillar": "SCM",
+      "offering": "Procurement and SCM",
+      "category": "ai_agents",
+      "capability": "SCM AI agents",
+      "verification_status": "search_reported",
+      "release_observed": "25C-26D",
+      "mechanisms": [
+        {
+          "type": "security",
+          "detail": "SCM Intelligent Agent Management Duty and Fai Genai Agent SCM Administrator Duty for administrators; permission groups including Fai Genai Agent Runtime Duty for end users.",
+          "execution_route": "common.security-console"
+        },
+        {
+          "type": "manual_ui",
+          "detail": "AI Agent Studio > Use Template / Copy Template > Security tab. 26D agents include Inventory robotic task allocation, LPN packing advisor, Procurement Request Concierge, Inventory Budget Advisor (Setup Required).",
+          "execution_route": "shared.common.manual-tasks"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "COM-AI-AGENT-STUDIO"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/scm/26d/inv26d/26D-inventory-wn-t78741.htm",
+        "https://docs.oracle.com/en/cloud/saas/fusion-ai/aiafl/ai-scm.html"
+      ]
+    },
+    {
+      "id": "SCM-GENAI-SUPPLIER-SUGGESTIONS",
+      "pillar": "SCM",
+      "offering": "Procurement",
+      "category": "generative_ai",
+      "capability": "Redwood: Add Suppliers Suggested by Oracle AI",
+      "verification_status": "search_reported",
+      "release_observed": "25D-26C",
+      "mechanisms": [
+        {
+          "type": "fsm_opt_in",
+          "detail": "Opt in to the feature in the Procurement offering.",
+          "execution_route": "shared.implementation-planning.fsm-set-optin.fsm-set-optin-features"
+        },
+        {
+          "type": "scheduled_process",
+          "detail": "Run 'Prepare Smart Supplier Suggestions' to train the model.",
+          "execution_route": "core.fusion-api.ess-job-submitter"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "SCM-REDWOOD-PAGES"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "Source path reconstructed from the feature ID; confirm URL."
+      ],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/scm/25d/proc25d/25D-procurement-wn-f39861.htm"
+      ]
+    },
+    {
+      "id": "SCM-VBS-EXTENSION",
+      "pillar": "SCM",
+      "offering": "Procurement and SCM",
+      "category": "vbs_extension",
+      "capability": "Extend Redwood SCM pages",
+      "verification_status": "search_reported",
+      "release_observed": "24B-26B",
+      "mechanisms": [
+        {
+          "type": "vbs_extension",
+          "detail": "Express Mode only (Advanced mode not supported for HCM, SCM, Procurement). Business rules were not supported on all SCM Redwood pages as of 24B.",
+          "execution_route": "shared.extensibility.vblens-express-mode"
+        }
+      ],
+      "prerequisites": [],
+      "depends_on": [
+        "COM-VBS-EXTENSION",
+        "SCM-REDWOOD-PAGES"
+      ],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [],
+      "sources": [
+        "https://docs.oracle.com/en/cloud/saas/readiness/scm/24b/inv24b/24B-inventory-wn-f32740.htm"
+      ]
+    },
+    {
+      "id": "SCM-EXPRESS-REPORTS",
+      "pillar": "SCM",
+      "offering": "Procurement and SCM",
+      "category": "express_reports",
+      "capability": "Express Reports in SCM",
+      "verification_status": "not_found",
+      "release_observed": "n/a",
+      "mechanisms": [],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "No SCM/Procurement Express Reports enablement was found."
+      ],
+      "sources": []
+    },
+    {
+      "id": "SCM-ACTIVITY-FEED",
+      "pillar": "SCM",
+      "offering": "Procurement and SCM",
+      "category": "activity_feed",
+      "capability": "Activity feed / Activity Center in SCM",
+      "verification_status": "not_found",
+      "release_observed": "n/a",
+      "mechanisms": [],
+      "prerequisites": [],
+      "depends_on": [],
+      "catalog_tasks": [],
+      "cautions": [],
+      "open_gaps": [
+        "No SCM Activity Center or activity feed enablement was found."
+      ],
+      "sources": []
+    }
+  ]
+}

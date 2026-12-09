@@ -1,0 +1,6 @@
+# Local implementation workspaces stay out of version control.
+# Only the reusable template and this folder's documentation are tracked.
+/*
+!/.gitignore
+!/README.md
+!/_template/
