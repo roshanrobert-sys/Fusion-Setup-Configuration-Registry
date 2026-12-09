@@ -71,10 +71,16 @@ def render(catalog: dict) -> str:
                 lines += ["", "| Mechanism | Detail | Code | Level | Value | Route |",
                           "| --- | --- | --- | --- | --- | --- |"]
                 for mech in entry["mechanisms"]:
+                    value = mech.get("value") or "-"
+                    if mech["type"] == "scheduled_process":
+                        value = (f"job: `{mech['job_definition_id']}`" if mech.get("job_definition_id")
+                                 else "job ID unconfirmed (blocks execution)")
+                    if "phase" in mech:
+                        value += f" (phase {mech['phase']})"
                     lines.append(
                         f"| `{mech['type']}` | {cell(mech['detail'])} | "
                         f"{('`' + mech['code'] + '`') if mech.get('code') else '-'} | "
-                        f"{mech.get('level') or '-'} | {mech.get('value') or '-'} | "
+                        f"{mech.get('level') or '-'} | {value} | "
                         f"`{mech['execution_route']}` |")
             if entry["catalog_tasks"]:
                 lines += ["", "Setup tasks in the FSCR catalog:", ""]

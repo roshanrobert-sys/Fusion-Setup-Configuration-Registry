@@ -18,7 +18,7 @@ facts were sourced and which release they came from.
 | `community_unverified` | Customer Connect, blog or third-party source only | Mention as a risk; never execute from it |
 | `not_found` | No enablement mechanism found | Report as a gap with a research action |
 
-Catalog version 0.1.0 contains no `verified` entries. It was authored on
+Catalog version 0.2.0 contains no `verified` entries. It was authored on
 2026-12-09 from search results quoting Oracle pages because docs.oracle.com
 could not be reached from the authoring environment.
 
@@ -38,7 +38,7 @@ documentation for every Oracle lookup. When verifying an entry:
 4. Re-run the plan builder for affected projects. Treat a changed code or
    mechanism as a major plan change (new version).
 
-## Verification worklist (catalog 0.1.0)
+## Verification worklist (catalog 0.2.0)
 
 Prioritise the items that would change a live setting:
 
@@ -54,6 +54,24 @@ Prioritise the items that would change a live setting:
 | 3 | `COM-AI-AGENT-STUDIO`, pillar `*-AI-AGENTS` | Admin and runtime duty codes; `ORA_FAI_MANAGE_ALL_AI_AGENTS` |
 | 3 | `COM-VBS-EXTENSION` | Named VB Studio job roles; current one-time setup task name |
 | 3 | `*-EXPRESS-REPORTS`, `*-ACTIVITY-FEED`, `*-FORECASTING` with `not_found` | Whether 26D/27A introduced the capability for that pillar |
+
+## Execution blockers to resolve (catalog 0.2.0)
+
+These steps are `status: blocked` in every plan until the catalog is updated.
+
+| Entry | Blocker | How to resolve |
+| --- | --- | --- |
+| `CX-SALES-FORECASTING` | ESS job ID for Generate Sales Forecast Metrics | Confirm the job package and name, set `job_definition_id` |
+| `CX-SALES-ACTIVITY-STREAM` | ESS job ID for Publish Feed Elements | Same |
+| `HCM-GENAI` | ESS job ID for Create Summaries Using Generative AI | Same |
+| `SCM-GENAI-SUPPLIER-SUGGESTIONS` | ESS job ID for Prepare Smart Supplier Suggestions | Same |
+| `ERP-PROJECTS-REDWOOD` | Job names and IDs for the Redwood project page processes | Identify the jobs, then set `job_definition_id` |
+| `HCM-REDWOOD-PAGES` | `ORA_PER_<PAGE>_REDWOOD_ENABLED` is a pattern | Replace with one mechanism per page from MOS Doc ID 2922407.1 |
+| `COM-REDWOOD-PAGE-PROFILES` | `ORA_<PRODUCT>_<PAGE>_REDWOOD_ENABLED` is a pattern | Use the pillar entries' exact codes; keep this entry as guidance |
+
+An administrator can also confirm a job's package and name from the Scheduled
+Processes work area in the target pod. Record the confirmed value in the
+catalog rather than in a project plan.
 
 ## Sources that should be checked first
 

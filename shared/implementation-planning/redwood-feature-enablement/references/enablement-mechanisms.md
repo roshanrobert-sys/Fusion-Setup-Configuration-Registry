@@ -14,14 +14,21 @@ run before the switches that depend on them.
 | 1 | `oracle_support` | Entitlement, promo code, microservice install or other request that only Oracle can fulfil | `shared.common.manual-tasks` | None; user files a service request | User action |
 | 2 | `security` | Job roles, duty roles, privileges, data security policies, permission groups | `common.security-console` | Routed Security Console workflows | Routed skill's gate |
 | 3 | `fsm_opt_in` | Functional Setup Manager opt-in feature or child feature (Change Feature Opt In / Edit Features) | `shared.implementation-planning.fsm-set-optin.fsm-set-optin-features` (or `...-offerings`, `...-functional-areas`) | Yes, with `--dry-run` | Explicit, before PATCH |
-| 4 | `scheduled_process` with `phase: 4` | ESS job that must run before a profile value is switched (for example Create Summaries Using Generative AI before Next Generation skill suggestions) | `core.fusion-api.ess-job-submitter` | Yes | Explicit, before submit; no automatic retry |
+| 4 | `scheduled_process` with `phase: 4` | ESS job that must run before a profile value is switched (for example Create Summaries Using Generative AI before Next Generation skill suggestions) | `core.fusion-api.ess-job-submitter` | Yes, once `job_definition_id` is confirmed | Explicit, before submit; no automatic retry |
+| 4 | `manual_ui` with `phase: 4` | Create a customer-defined profile option **definition** before its value is set (for example `MSC_REDWOOD_ENABLE_FORECASTING_PROFILES`, `HCM_GENAI_IRC_ODA_ENABLED`) | `shared.common.manual-tasks` | None: the profile-options skill sets values only; it cannot create definitions | User performs; record evidence |
 | 5 | `profile_option` | Profile option value, usually at Site level (Manage Administrator Profile Values) | `core.fusion-api.apps-common.profile-options` | Yes; read, approve, write, read back | Explicit, before write |
 | 6 | `manual_ui` / `sandbox` | Configuration pages (Configure Activities Display, Configure Forecasting, Configure Activity Centers), Application Composer smart actions, AI Agent Studio templates, Appearance themes | `shared.common.manual-tasks`; sandbox work follows `shared.extensibility.sandbox-and-migration-guidance` | None; documented manual steps | User performs; record evidence |
-| 7 | `scheduled_process` (default) | ESS job that builds indexes, metrics or models from the configuration (Publish Feed Elements, Generate Sales Forecast Metrics, Prepare Smart Supplier Suggestions) | `core.fusion-api.ess-job-submitter` | Yes | Explicit, before submit; no automatic retry |
+| 7 | `scheduled_process` (default) | ESS job that builds indexes, metrics or models from the configuration (Publish Feed Elements, Generate Sales Forecast Metrics, Prepare Smart Supplier Suggestions) | `core.fusion-api.ess-job-submitter` | Yes, once `job_definition_id` is confirmed | Explicit, before submit; no automatic retry |
 | 8 | `vbs_extension` | Visual Builder Studio Express Mode page extensions and business rules | `shared.extensibility.vblens-express-mode` | Assess, build, validate; deploy only on explicit request | That skill's deploy gate |
 
 A catalog mechanism can set an integer `phase` (1-8) to override its type's
 default phase when Oracle documents a different order.
+
+Every `scheduled_process` mechanism carries `job_definition_id` (the ESS job
+package and name that `core.fusion-api.ess-job-submitter` needs). It is `null`
+until confirmed from Oracle sources; the plan marks such steps
+`status: blocked`. Steps whose `code` is a pattern (contains `<` or `>`) are
+blocked the same way until the exact code is recorded.
 
 ## Rules that apply to every mechanism
 
