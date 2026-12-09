@@ -123,7 +123,7 @@ Use these domain summaries to locate relevant work. Counts include all nested ma
 | Domain | Count | Implementation purpose and useful starting points |
 | --- | ---: | --- |
 | [shared/project-intake](shared/project-intake/) | 6 | Capture requirements, enterprise structure, localization, integrations, and [confirmed scope](shared/project-intake/scope-definition/SKILL.md). |
-| [shared/implementation-planning](shared/implementation-planning/) | 9 | Build roadmaps, task maps, dependency sequences, wave plans, and readiness checklists; coordinate supported offering, functional-area, and feature opt-ins. |
+| [shared/implementation-planning](shared/implementation-planning/) | 10 | Build roadmaps, task maps, dependency sequences, wave plans, and readiness checklists; coordinate supported offering, functional-area, and feature opt-ins; plan cross-pillar [Redwood feature enablement](shared/implementation-planning/redwood-feature-enablement/SKILL.md). |
 | [shared/baseline-assessment](shared/baseline-assessment/) | 11 | Assess fit/gap and drift, compare setup packages or environments, and work with topology information. [Export and Compare](shared/baseline-assessment/setup-compare/export-and-compare/SKILL.md) is a useful setup-comparison starting point. |
 | [shared/setup-data-task-matching](shared/setup-data-task-matching/SKILL.md) | 1 | Identify setup tasks from supplied evidence or map tabular data to catalog tasks and task-scoped extracts. |
 | [shared/setup-export](shared/setup-export/) | 4 | Export task, functional-area, or offering CSV template/spec packages by default; export setup data when explicitly requested. |
