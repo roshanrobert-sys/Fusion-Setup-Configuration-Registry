@@ -7,7 +7,7 @@ pillar: "Common"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "Shared implementation enablement team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -126,10 +126,28 @@ The machine-readable catalog is
 ## Workflow
 
 1. **Resolve the project.** Use the active `project/{project_id}`. If none
-   exists, initialize one through
+   exists, first write the identified-task mapping for the intended scope, then
+   initialize the project through
    `core.project-mgmt.project-workspace-initializer` with `--no-create-runbook`
-   and offer to rename it. Read existing project state and decisions before
-   asking the user to restate scope.
+   and offer to rename it:
+
+   ```bash
+   python3 shared/implementation-planning/redwood-feature-enablement/scripts/build_redwood_enablement_plan.py \
+     --pillar Common --pillar CX --pillar HCM --pillar ERP --pillar SCM \
+     --emit-task-mapping /path/outside/repo/redwood-task-mapping.json
+
+   python3 core/project-mgmt/project-workspace-initializer/scripts/initialize_project_workspace.py \
+     --project-name "Redwood Feature Enablement" --customer "<customer>" \
+     --implementation-objective "Plan Oracle Fusion Redwood feature enablement" \
+     --pillar CX --pillar HCM --pillar ERP --pillar SCM \
+     --identified-task-mapping /path/outside/repo/redwood-task-mapping.json \
+     --no-create-runbook
+   ```
+
+   The mapping lists the FSCR catalog setup tasks named by the selected
+   entries. `--emit-task-mapping` refuses tracked repository folders and
+   existing files (unless `--force`). Read existing project state and
+   decisions before asking the user to restate scope.
 2. **Confirm scope.** Pillars and offerings in scope, capability categories
    (`redwood_pages`, `forecasting`, `express_reports`, `activity_feed`,
    `smart_actions`, `vbs_extension`, `ai_agents`, `generative_ai`,
@@ -183,6 +201,15 @@ The machine-readable catalog is
   Agent Studio templates, Appearance themes, Configure Activities Display,
   Configure Forecasting, Oracle Support requests) route to
   `shared.common.manual-tasks` as documented manual steps.
+- Creating a profile option **definition** (for example
+  `MSC_REDWOOD_ENABLE_FORECASTING_PROFILES` or `HCM_GENAI_IRC_ODA_ENABLED`) is a
+  manual phase-4 step. `core.fusion-api.apps-common.profile-options` can only
+  set values on definitions that already exist.
+- A step is `status: blocked`, with `blockers`, when it cannot be handed to its
+  route yet: a scheduled process whose `job_definition_id` is not confirmed, or
+  a setting whose code is still a pattern such as `ORA_PER_<PAGE>_REDWOOD_ENABLED`.
+  Resolve the blocker and update the catalog before execution; never guess a
+  job path or code.
 - Reconfiguring Sales forecasting recalculates metrics and deletes manual
   adjustments; treat it as destructive and require explicit approval.
 
@@ -196,6 +223,8 @@ Classify failures with `governance/error-handling-guidelines.md`:
 | Catalog duplicate IDs, unknown dependency or mechanism, cycle | `catalog_or_metadata_mismatch` | Stop; fix the catalog before planning. |
 | Existing current plan without `--force` | `approval_blocker` | Stop; confirm a minor update or version the plan. |
 | Code not verified for the target release | `approval_blocker` for execution | Plan may proceed; execution waits for verification. |
+| Step `blocked` (ESS job ID unconfirmed or pattern code) | `catalog_or_metadata_mismatch` for execution | Plan may proceed; resolve and update the catalog before execution. |
+| `--emit-task-mapping` path not `.json`, inside tracked folders, or existing without `--force` | `input_validation` / `approval_blocker` | Stop; choose a safe new path or confirm overwrite. |
 | Requested capability has no mechanism (`not_found`) | Gap, not a failure | List under gaps with the next research action. |
 
 The script prints a JSON status object and exits non-zero on failure.

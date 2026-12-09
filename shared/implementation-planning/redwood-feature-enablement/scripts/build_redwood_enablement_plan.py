@@ -6,6 +6,10 @@ and never mutates an environment. It selects catalog entries by pillar,
 category or entry ID, adds their declared dependencies, orders the work by
 dependency and mechanism phase, and writes JSON and Markdown plan artifacts to
 the selected project workspace.
+
+With --emit-task-mapping it instead writes the identified-task-mapping JSON
+that core.project-mgmt.project-workspace-initializer requires, so a local
+project can be initialized for the same scope before the plan is generated.
 """
 
 from __future__ import annotations
@@ -35,7 +39,7 @@ PHASE_NAMES = {
     1: "Entitlement and Oracle Support prerequisites",
     2: "Security roles, privileges and permission groups",
     3: "Functional Setup Manager opt-in features",
-    4: "Prerequisite scheduled processes",
+    4: "Prerequisite definitions and scheduled processes",
     5: "Profile option values",
     6: "Configuration pages, Application Composer and AI Agent Studio",
     7: "Post-configuration scheduled processes",
@@ -59,6 +63,8 @@ MUTATING_MECHANISMS = {"security", "fsm_opt_in", "fsm_opt_in_offering", "profile
 
 PROJECT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,79}$")
 
+MAPPING_PHASE = "1 - Redwood enablement planning"
+
 
 class PlanError(Exception):
     """Input validation or catalog mismatch that must stop plan generation."""
@@ -72,8 +78,8 @@ class PlanError(Exception):
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project-id", required=True,
-                        help="Existing project workspace under project/.")
+    parser.add_argument("--project-id",
+                        help="Existing project workspace under project/. Required unless --emit-task-mapping is used.")
     parser.add_argument("--pillar", action="append", default=[], choices=PILLARS,
                         help="Pillar to include. Repeat for several. Common platform entries are added only as declared dependencies unless Common is passed.")
     parser.add_argument("--category", action="append", default=[],
@@ -87,7 +93,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="Overwrite an existing current plan (only after user confirmation).")
     parser.add_argument("--dry-run", action="store_true",
                         help="Print the plan summary without writing files.")
-    return parser.parse_args(argv)
+    parser.add_argument("--emit-task-mapping", metavar="PATH",
+                        help="Write the identified-task-mapping JSON for the selected scope to PATH (a new .json "
+                             "file outside the repository's tracked folders) instead of a plan. Use it as the "
+                             "initializer's --identified-task-mapping input.")
+    args = parser.parse_args(argv)
+    if not args.emit_task_mapping and not args.project_id:
+        parser.error("--project-id is required unless --emit-task-mapping is used.")
+    return args
 
 
 def load_catalog(path: Path) -> dict[str, Any]:
@@ -117,6 +130,10 @@ def load_catalog(path: Path) -> dict[str, Any]:
             if "phase" in mech and mech["phase"] not in PHASE_NAMES:
                 raise PlanError("catalog_or_metadata_mismatch",
                                 f"{entry['id']} uses unknown phase {mech['phase']}.", "Fix the catalog.")
+            if mech.get("type") == "scheduled_process" and "job_definition_id" not in mech:
+                raise PlanError("catalog_or_metadata_mismatch",
+                                f"{entry['id']} scheduled process has no job_definition_id key.",
+                                "Add job_definition_id (null when not yet confirmed).")
     return catalog
 
 
@@ -188,6 +205,19 @@ def select_entries(catalog: dict[str, Any], pillars: list[str], categories: list
     return [by_id[entry_id] for entry_id in order]
 
 
+def step_blockers(mech: dict[str, Any]) -> list[str]:
+    """Return reasons a step cannot be handed to its execution route yet."""
+    blockers: list[str] = []
+    if mech["type"] == "scheduled_process" and not mech.get("job_definition_id"):
+        blockers.append("ESS job definition ID not confirmed; resolve the job package and name from the latest "
+                        "Oracle documentation or the Scheduled Processes job list before submission.")
+    code = mech.get("code") or ""
+    if "<" in code or ">" in code:
+        blockers.append("Setting name is a pattern; resolve each exact code (for example from the Redwood "
+                        "profile option list for the release) before execution.")
+    return blockers
+
+
 def build_plan(catalog: dict[str, Any], entries: list[dict[str, Any]], args: argparse.Namespace,
                generated_at: str) -> dict[str, Any]:
     actionable = [entry for entry in entries if entry.get("mechanisms")]
@@ -199,6 +229,7 @@ def build_plan(catalog: dict[str, Any], entries: list[dict[str, Any]], args: arg
         for mech_index, mech in enumerate(entry["mechanisms"]):
             phase_number = mech.get("phase", MECHANISM_DEFAULT_PHASE[mech["type"]])
             phase_name = PHASE_NAMES[phase_number]
+            blockers = step_blockers(mech)
             steps.append({
                 "entry_id": entry["id"],
                 "pillar": entry["pillar"],
@@ -212,8 +243,10 @@ def build_plan(catalog: dict[str, Any], entries: list[dict[str, Any]], args: arg
                 "level": mech.get("level"),
                 "value": mech.get("value"),
                 "execution_route": mech["execution_route"],
+                "job_definition_id": mech.get("job_definition_id"),
                 "verification_status": entry["verification_status"],
-                "status": "planned",
+                "status": "blocked" if blockers else "planned",
+                "blockers": blockers,
                 "requires_live_verification": entry["verification_status"] != "verified",
                 "requires_approval_before_execution": mech["type"] in MUTATING_MECHANISMS,
                 "_sort": (phase_number, position[entry["id"]], mech_index),
@@ -246,6 +279,7 @@ def build_plan(catalog: dict[str, Any], entries: list[dict[str, Any]], args: arg
             "target pod, and after that skill's own preflight and approval gates."
         ),
         "verification_summary": status_counts,
+        "blocked_steps": sum(1 for step in steps if step["status"] == "blocked"),
         "capabilities": [
             {
                 "entry_id": entry["id"],
@@ -301,7 +335,8 @@ def render_markdown(plan: dict[str, Any]) -> str:
     for status, count in sorted(plan["verification_summary"].items()):
         lines.append(f"| {status} | {count} |")
 
-    lines += ["", "## Capabilities in scope", "",
+    lines += ["", f"Blocked steps (cannot be handed to their route yet): {plan['blocked_steps']}", "",
+              "## Capabilities in scope", "",
               "| Entry | Pillar | Category | Capability | Status | Depends on |",
               "| --- | --- | --- | --- | --- | --- |"]
     for cap in plan["capabilities"]:
@@ -314,13 +349,21 @@ def render_markdown(plan: dict[str, Any]) -> str:
         if step["phase"] != current_phase:
             current_phase = step["phase"]
             lines += ["", f"### Phase {step['phase']}: {step['phase_name']}", "",
-                      "| # | Entry | Detail | Code / level / value | Route | Approval |",
-                      "| ---: | --- | --- | --- | --- | --- |"]
+                      "| # | Entry | Detail | Code / level / value | Route | Approval | Status |",
+                      "| ---: | --- | --- | --- | --- | --- | --- |"]
         setting = " / ".join(str(part) for part in (step["code"], step["level"], step["value"]) if part) or "-"
         approval = "required" if step["requires_approval_before_execution"] else "n/a"
         detail = step["detail"].replace("|", "\\|").replace("<", "&lt;")
         lines.append(f"| {step['step']} | {step['entry_id']} | {detail} | `{setting}` | "
-                     f"`{step['execution_route']}` | {approval} |")
+                     f"`{step['execution_route']}` | {approval} | {step['status']} |")
+
+    blocked = [step for step in plan["steps"] if step["blockers"]]
+    if blocked:
+        lines += ["", "## Blocked steps", "",
+                  "Resolve these before handing the step to its execution route.", ""]
+        for step in blocked:
+            for blocker in step["blockers"]:
+                lines.append(f"- Step {step['step']} ({step['entry_id']}, `{step['mechanism']}`): {blocker}")
 
     lines += ["", "## Cautions and open gaps", ""]
     for cap in plan["capabilities"]:
@@ -353,6 +396,66 @@ def render_markdown(plan: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def build_task_mapping(entries: list[dict[str, Any]]) -> dict[str, Any]:
+    """Build identified-task-mapping rows from the catalog tasks of the selected entries."""
+    tasks: list[dict[str, Any]] = []
+    seen: set[tuple[str, str, str]] = set()
+    for entry in entries:
+        for task in entry.get("catalog_tasks", []):
+            key = (task["offering"], task["functional_area"], task["task_short_name"])
+            if key in seen:
+                continue
+            seen.add(key)
+            tasks.append({
+                "ID": f"RW-{len(tasks) + 1:03d}",
+                "Phase": MAPPING_PHASE,
+                "Oracle Setup Task / Activity": task["task_name"],
+                "Evidence": (f"Redwood feature catalog entry {entry['id']} ({entry['capability']}); "
+                             f"verification status {entry['verification_status']}."),
+                "Source Task Name": task["task_name"],
+                "Match Status": "matched",
+                "Match Method": "exact",
+                "Confidence": 1.0,
+                "Matched Task Code": task["task_short_name"],
+                "Matched Task Name": task["task_name"],
+                "Match Rationale": ("Task named by the Redwood feature catalog with offering, functional area "
+                                    "and task short name from knowledge/setup-task-catalog."),
+                "Data Paths": [],
+                "Notes": ("Planning mapping; Resolver Sequence is pending the offering task-map builder "
+                          "before any Run Book creation."),
+                "Offering": task["offering"],
+                "Functional Area": task["functional_area"],
+                "Source Reference": (f"shared/implementation-planning/redwood-feature-enablement/assets/catalog/"
+                                     f"redwood-feature-catalog.json#{entry['id']}"),
+            })
+    if not tasks:
+        raise PlanError("catalog_or_metadata_mismatch", "The selected scope references no catalog setup tasks.",
+                        "Widen the scope or add the setup tasks to the catalog entries.")
+    return {"tasks": tasks}
+
+
+def write_task_mapping(path_text: str, mapping: dict[str, Any], force: bool) -> Path:
+    path = Path(path_text).expanduser().resolve()
+    if path.suffix != ".json":
+        raise PlanError("input_validation", f"Task mapping path must end in .json: {path_text}",
+                        "Pass a .json file path.")
+    repo_root = REPO_ROOT.resolve()
+    if path.is_relative_to(repo_root):
+        relative = path.relative_to(repo_root)
+        local_project = (len(relative.parts) > 2 and relative.parts[0] == "project"
+                         and relative.parts[1] != "_template")
+        if not local_project:
+            raise PlanError("input_validation",
+                            "Task mapping must not be written into tracked repository folders.",
+                            "Write it outside the repository or inside an untracked project/<project_id>/ folder.")
+    if path.exists() and not force:
+        raise PlanError("approval_blocker", f"Task mapping already exists: {path}",
+                        "Confirm with the user, then rerun with --force or choose a new path.")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(mapping, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
 def write_outputs(project_dir: Path, plan: dict[str, Any], force: bool) -> list[Path]:
     out_dir = project_dir / ARTIFACT_SUBPATH
     json_path = out_dir / "redwood-enablement-plan.json"
@@ -374,11 +477,21 @@ def main(argv: list[str] | None = None) -> int:
     generated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     try:
         catalog = load_catalog(Path(args.catalog))
-        project_dir = resolve_project_dir(args.project_id)
         entries = select_entries(catalog, args.pillar, args.category, args.entry)
+        if args.emit_task_mapping:
+            mapping = build_task_mapping(entries)
+            if args.dry_run:
+                print(json.dumps({"status": "dry_run", "task_mapping_rows": len(mapping["tasks"])}, indent=2))
+                return 0
+            mapping_path = write_task_mapping(args.emit_task_mapping, mapping, args.force)
+            print(json.dumps({"status": "succeeded", "task_mapping_rows": len(mapping["tasks"]),
+                              "task_mapping": str(mapping_path)}, indent=2))
+            return 0
+        project_dir = resolve_project_dir(args.project_id)
         plan = build_plan(catalog, entries, args, generated_at)
         if args.dry_run:
             print(json.dumps({"status": "dry_run", "steps": len(plan["steps"]),
+                              "blocked_steps": plan["blocked_steps"],
                               "capabilities": len(plan["capabilities"]), "gaps": len(plan["gaps"]),
                               "verification_summary": plan["verification_summary"]}, indent=2))
             return 0
@@ -389,6 +502,7 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return 2
     print(json.dumps({"status": "succeeded", "steps": len(plan["steps"]),
+                      "blocked_steps": plan["blocked_steps"],
                       "capabilities": len(plan["capabilities"]), "gaps": len(plan["gaps"]),
                       "artifacts": [str(path.relative_to(REPO_ROOT)) for path in paths]}, indent=2))
     return 0

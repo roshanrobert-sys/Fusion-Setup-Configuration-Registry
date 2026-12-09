@@ -47,7 +47,9 @@ added because neither entry depends on one.
 | 8 | 7 | CX-SALES-FORECASTING | `scheduled_process` | Generate Sales Forecast Metrics | `core.fusion-api.ess-job-submitter` | required |
 
 Every step has `requires_live_verification: true` because both entries are
-`search_reported`.
+`search_reported`. Step 8 has `status: blocked` because the catalog has no
+confirmed ESS `job_definition_id` for Generate Sales Forecast Metrics; the plan
+lists it under **Blocked steps**.
 
 ## Expected review points
 
@@ -63,7 +65,19 @@ Every step has `requires_live_verification: true` because both entries are
 
 - `project/example-redwood-project/artifacts/shared/implementation-planning/redwood-feature-enablement/current/redwood-enablement-plan.json`
 - `.../current/redwood-enablement-plan.md`
-- Exit status 0 and a JSON status object with `"steps": 8`, `"capabilities": 2`, `"gaps": 0`.
+- Exit status 0 and a JSON status object with `"steps": 8`, `"blocked_steps": 1`, `"capabilities": 2`, `"gaps": 0`.
+
+## Initializing the example project
+
+```bash
+python3 shared/implementation-planning/redwood-feature-enablement/scripts/build_redwood_enablement_plan.py \
+  --pillar CX --category forecasting \
+  --emit-task-mapping /tmp/example-redwood-task-mapping.json
+```
+
+Expected: exit 0, `"task_mapping_rows": 4` (Sales Foundation Manage
+Administrator Profile Values and the three Sales Forecasting tasks). Pass the
+file to the workspace initializer's `--identified-task-mapping`.
 
 ## Negative checks
 
@@ -73,3 +87,6 @@ Every step has `requires_live_verification: true` because both entries are
 | `--category bogus` | Exit 2, `input_validation`, lists valid categories |
 | `--project-id ../x` or `_template` | Exit 2, `input_validation`, unsafe or reserved ID |
 | Rerun with an existing current plan and no `--force` | Exit 2, `approval_blocker`, asks for confirmation or versioning |
+| No `--project-id` and no `--emit-task-mapping` | Exit 2 (argument error) |
+| `--emit-task-mapping shared/x.json` or `project/_template/x.json` | Exit 2, `input_validation`, tracked folder refused |
+| `--emit-task-mapping` to an existing file without `--force` | Exit 2, `approval_blocker` |

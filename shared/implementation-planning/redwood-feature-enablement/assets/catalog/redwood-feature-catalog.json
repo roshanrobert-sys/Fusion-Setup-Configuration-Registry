@@ -1,6 +1,6 @@
 {
   "catalog_name": "redwood-feature-catalog",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "generated_on": "2026-12-09",
   "release_baseline": "Search-reported content from 24B-26D readiness and guides; 26D and 27A pages not read directly.",
   "verification_note": "docs.oracle.com was not reachable from the authoring environment. Every entry is search_reported, inferred, community_unverified or not_found. Verify codes against the latest Oracle release documentation and the target pod's effective values before planning a change.",
@@ -320,7 +320,8 @@
         {
           "type": "scheduled_process",
           "detail": "'Generate Sales Forecast Metrics' runs after enablement; monitor it.",
-          "execution_route": "core.fusion-api.ess-job-submitter"
+          "execution_route": "core.fusion-api.ess-job-submitter",
+          "job_definition_id": null
         }
       ],
       "prerequisites": [],
@@ -391,7 +392,8 @@
         {
           "type": "scheduled_process",
           "detail": "Run 'Publish Feed Elements' once to build the Adaptive Search index, and again after data imports.",
-          "execution_route": "core.fusion-api.ess-job-submitter"
+          "execution_route": "core.fusion-api.ess-job-submitter",
+          "job_definition_id": null
         }
       ],
       "prerequisites": [],
@@ -910,11 +912,19 @@
           "type": "scheduled_process",
           "detail": "Run 'Create Summaries Using Generative AI' before selecting Next Generation skill suggestions.",
           "phase": 4,
-          "execution_route": "core.fusion-api.ess-job-submitter"
+          "execution_route": "core.fusion-api.ess-job-submitter",
+          "job_definition_id": null
+        },
+        {
+          "type": "manual_ui",
+          "detail": "Create the profile option definition HCM_GENAI_IRC_ODA_ENABLED (Manage Profile Options; Site level enabled and updatable). FSCR's profile-options skill can set values but cannot create definitions.",
+          "phase": 4,
+          "code": "HCM_GENAI_IRC_ODA_ENABLED",
+          "execution_route": "shared.common.manual-tasks"
         },
         {
           "type": "profile_option",
-          "detail": "Recruiting AI Assist work summary (customer-created profile option, 24B guidance).",
+          "detail": "Recruiting AI Assist work summary: set the Site value after the definition exists (24B guidance).",
           "code": "HCM_GENAI_IRC_ODA_ENABLED",
           "level": "Site",
           "value": "Y",
@@ -1064,7 +1074,8 @@
         {
           "type": "scheduled_process",
           "detail": "Run the required ESS jobs so the Redwood project pages populate (job names not seen).",
-          "execution_route": "core.fusion-api.ess-job-submitter"
+          "execution_route": "core.fusion-api.ess-job-submitter",
+          "job_definition_id": null
         }
       ],
       "prerequisites": [],
@@ -1388,8 +1399,15 @@
       "release_observed": "25D-26C",
       "mechanisms": [
         {
+          "type": "manual_ui",
+          "detail": "Create the profile option definition MSC_REDWOOD_ENABLE_FORECASTING_PROFILES under Planning Common (Site level, Enabled and Updatable). FSCR's profile-options skill can set values but cannot create definitions.",
+          "phase": 4,
+          "code": "MSC_REDWOOD_ENABLE_FORECASTING_PROFILES",
+          "execution_route": "shared.common.manual-tasks"
+        },
+        {
           "type": "profile_option",
-          "detail": "Create the profile option under Planning Common (Site level, Enabled and Updatable), then set it to Yes in Manage Planning Profile Options.",
+          "detail": "Set the Site value to Yes (Manage Planning Profile Options) after the definition exists.",
           "code": "MSC_REDWOOD_ENABLE_FORECASTING_PROFILES",
           "level": "Site",
           "value": "Yes",
@@ -1467,7 +1485,8 @@
         {
           "type": "scheduled_process",
           "detail": "Run 'Prepare Smart Supplier Suggestions' to train the model.",
-          "execution_route": "core.fusion-api.ess-job-submitter"
+          "execution_route": "core.fusion-api.ess-job-submitter",
+          "job_definition_id": null
         }
       ],
       "prerequisites": [],
